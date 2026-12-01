@@ -82,3 +82,14 @@ Shield shares parsing ideas with the research extractor, but it uses its own rul
 ## Disclaimer
 
 PhishExplain Shield is a beta decision-support tool. It does not guarantee safety, does not verify sender authentication, does not scan attachments for malware, and does not protect an inbox. No FAU or external security-authority endorsement is claimed.
+
+
+## Kaggle final-project workflow
+
+Open https://phishexplain-nlp.vercel.app/kaggle/ for the dedicated Kaggle workspace. The earlier synthetic research pages remain a separate demo corpus.
+
+[Open the complete notebook in Colab](https://colab.research.google.com/github/Arungharami/PhishExplain-NLP/blob/main/experiments/kaggle/PhishExplain_Kaggle_Complete.ipynb). Source files and local annotation tool live in `experiments/kaggle/`. The notebook prompts for actual Kaggle license terms, supports KaggleHub or CSV/ZIP upload, preserves the original baseline, and exports actual XLSX evidence with formulas after human annotation and model inference.
+
+Dataset: `naserabdullahalam/phishing-email-dataset`, using `Nazario.csv` and `SpamAssasin.csv`. Planned 60 adapted public texts, 20 calibration and 40 test; seed 6640. Gold extraction labels must be written by the author. No Kaggle scores have been measured during preparation. Model inference requires a Colab GPU.
+
+The static website can import `evidence_canonical.json` locally to recompute held-out metrics; it never uploads the imported file. No corpus or results are published automatically.

@@ -3,6 +3,10 @@ import {validateSpans,scoreExamples,counts,compareSpans,LABELS} from "/lib/spans
 const $=s=>document.querySelector(s);
 const view=$("#page-app");
 const page=document.body.dataset.page;
+if(view){const banner=document.createElement('aside');banner.className='container work-alert';
+banner.innerHTML='<strong>Kaggle final-project workflow:</strong> <a href="/kaggle/">Open the Kaggle notebook, presentation and actual-results viewer</a>. The synthetic examples below are a separate demonstration corpus; their labels and results do not apply to the Kaggle study.';
+view.before(banner);}
+
 const KEY="phishexplain-gold-annotations-v2";
 const splitFor=e=>Number(e.id.slice(4))%3===1?"calibration":"test";
 let candidates=[],annotations={},selected=null,currentRun=null;
@@ -161,3 +165,4 @@ function coursePage(){
 }
 async function main(){try{annotations=load();candidates=await getData();if(page==="annotation")annotationPage();else if(page==="dataset")buildDataset();else if(page==="lab")await labPage();else if(page==="evaluation")evaluationPage();else if(page==="errors")errorsPage();else if(page==="course")coursePage();else staticPage()}catch(err){view.replaceChildren();const x=h("div","work-alert error","Could not initialize the workbench: "+err.message);view.append(x)}}
 main();
+

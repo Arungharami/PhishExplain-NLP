@@ -1,0 +1,40 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>PhishExplain — Author Annotation</title>
+<style>body{font:17px/1.5 system-ui;margin:0;background:#f2f5f8;color:#142f45}main{max-width:1000px;margin:32px auto;padding:28px;background:white;border-radius:12px}h1{font-size:28px;margin:0}button,input,select,textarea{font:inherit}button{padding:9px 15px;margin:5px;border:1px solid #ccd4df;border-radius:6px;background:#f8fafc;color:#142f45;cursor:pointer}button.primary{background:#173d59;color:white}textarea{width:100%;box-sizing:border-box;min-height:220px;padding:16px;line-height:1.65;white-space:pre-wrap;border:1px solid #a9b8c7}input[type=text]{padding:8px;width:240px}small{display:block;color:#526476}#status{background:#fff5d7;padding:12px}table{border-collapse:collapse;width:100%}td,th{padding:9px;border-bottom:1px solid #ddd;text-align:left}#msg{white-space:pre-wrap;color:#9a2929}label{display:inline-block;margin:10px 8px 10px 0}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}code{word-break:break-all}#work[hidden]{display:none}</style>
+<main><h1>PhishExplain: your gold annotations</h1><p>Review the text yourself before viewing either method’s output. This tool works locally and sends no data to a server.</p>
+<label>Load annotation or frozen-corpus JSON <input type="file" id="load" accept=".json"></label>
+<p id="msg" role="alert"></p><section id="work" hidden>
+<div id="status" aria-live="polite"></div><div class="row"><button id="prev">Previous</button><button id="next">Next</button><label>Jump to <select id="jump"></select></label><button class="primary" id="export">Export JSON</button></div>
+<h2 id="title"></h2><small>Check all 60 messages for remaining personal identifiers. Edits create a new text version and clear that row’s labels. Freeze the privacy-reviewed texts in Colab before final gold annotation.</small>
+<textarea id="email" aria-label="Email text" spellcheck="false"></textarea>
+<label><input type="checkbox" id="privacy"> I checked this text for residual personal/confidential information</label>
+<h3>Label exact evidence</h3><p>URL = explicit HTTP(S) URL. URGENCY = recipient-directed pressure, threat or demanding deadline. CREDENTIAL = a current request for a sign-in secret. Exclude negated warnings and quoted educational examples. A password-reset instruction alone is not a request to reveal a secret.</p>
+<p>Select the shortest exact phrase in the text box, choose a category, then add it. Use separate spans for disjoint cues. An email can have zero spans.</p>
+<select id="cat" aria-label="Category"><option value="url">URL</option><option value="urgency">URGENCY</option><option value="credential">CREDENTIAL</option></select><button id="add">Add selected span</button>
+<table><thead><tr><th>Category</th><th>Exact text</th><th>Offsets</th><th>Action</th></tr></thead><tbody id="spans"></tbody></table>
+<label>Your name <input type="text" id="reviewer" placeholder="Enter your name"></label><button class="primary" id="review">Mark this row reviewed</button>
+<p><strong>Empty label:</strong> if no cues apply, leave the span list empty and mark the row reviewed. Final scoring needs all 40 TEST rows reviewed. No model predictions or proposed gold labels appear here.</p></section></main>
+<script>
+'use strict';let data=null,index=0;const $=id=>document.getElementById(id);const error=t=>$('msg').textContent=t;
+function current(){return data.examples[index]}
+function render(){
+ const r=current();$('work').hidden=false;$('email').value=r.text;$('privacy').checked=r.privacy_reviewed===true;$('reviewer').value=r.reviewer||localStorage.getItem('phishexplain-reviewer')||'';
+ $('title').textContent=r.id+' — '+r.split;$('jump').value=String(index);
+ const rows=data.examples,done=rows.filter(x=>x.split==='TEST'&&x.review_status==='REVIEWED'&&x.reviewer&&x.gold_spans!==null).length;
+ $('status').textContent=`Row ${index+1}/${rows.length}. ${done}/40 TEST rows labeled. ${rows.filter(x=>x.privacy_reviewed).length}/${rows.length} texts checked for privacy. This row: ${r.review_status||'UNREVIEWED'}`;
+ $('spans').replaceChildren();for(const [i,s]of(r.gold_spans||[]).entries()){
+  const tr=document.createElement('tr');for(const value of[s.category,s.text,`[${s.start}, ${s.end})`]){const td=document.createElement('td');td.textContent=value;tr.append(td)}
+  const td=document.createElement('td'),b=document.createElement('button');b.textContent='Remove';b.onclick=()=>{r.gold_spans.splice(i,1);r.review_status='UNREVIEWED';render()};td.append(b);tr.append(td);$('spans').append(tr)
+ }
+}
+$('load').onchange=async e=>{try{const parsed=JSON.parse(await e.target.files[0].text());if(!Array.isArray(parsed.examples)||parsed.examples.length!==60)throw Error('Load a 60-example PhishExplain JSON file.');
+ const seen=new Set();for(const r of parsed.examples){if(typeof r.text!=='string'||!r.id||seen.has(r.id)||!['TEST','CALIBRATION'].includes(r.split))throw Error('Invalid or duplicate example.');seen.add(r.id);if(r.gold_spans!==undefined&&r.gold_spans!==null&&!Array.isArray(r.gold_spans))throw Error('Invalid gold spans.');}
+ data=parsed;index=0;$('jump').replaceChildren();parsed.examples.forEach((r,i)=>{const o=document.createElement('option');o.value=String(i);o.textContent=r.id+' '+r.split;$('jump').append(o)});error('');render()}catch(err){error(err.message)}};
+$('email').oninput=()=>{const r=current();r.text=$('email').value;r.gold_spans=null;r.review_status='UNREVIEWED';r.reviewer='';r.privacy_reviewed=false;$('privacy').checked=false;$('spans').replaceChildren();$('status').textContent='Text edited. Labels and privacy review for this row cleared. Re-freeze edited texts in Colab before final annotation.'};
+$('privacy').onchange=()=>{current().privacy_reviewed=$('privacy').checked;if(!$('privacy').checked)current().review_status='UNREVIEWED';render()};
+$('add').onclick=()=>{const r=current(),t=$('email'),a=t.selectionStart,b=t.selectionEnd;if(a===b){error('Select an exact phrase in the text box first.');return}
+ const start=[...r.text.slice(0,a)].length,end=[...r.text.slice(0,b)].length,s={category:$('cat').value,text:r.text.slice(a,b),start,end};r.gold_spans=r.gold_spans||[];
+ if(r.gold_spans.some(x=>x.category===s.category&&x.start===start&&x.end===end)){error('That span already exists.');return}r.gold_spans.push(s);r.gold_spans.sort((x,y)=>x.start-y.start||x.end-y.end);r.review_status='UNREVIEWED';error('');render()};
+$('review').onclick=()=>{const r=current(),name=$('reviewer').value.trim();if(!name||!r.privacy_reviewed){error('Enter your name and complete the privacy check first.');return}r.gold_spans=r.gold_spans||[];r.reviewer=name;r.review_status='REVIEWED';r.reviewed_at=new Date().toISOString();localStorage.setItem('phishexplain-reviewer',name);error('');render()};
+$('prev').onclick=()=>{index=Math.max(0,index-1);error('');render()};$('next').onclick=()=>{index=Math.min(data.examples.length-1,index+1);error('');render()};$('jump').onchange=()=>{index=Number($('jump').value);error('');render()};
+$('export').onclick=()=>{data.author_exported_at=new Date().toISOString();const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='PhishExplain_Author_Annotations.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+</script></html>
