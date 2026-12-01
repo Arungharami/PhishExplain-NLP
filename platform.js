@@ -4,7 +4,7 @@ const $=s=>document.querySelector(s);
 const view=$("#page-app");
 const page=document.body.dataset.page;
 if(view){const banner=document.createElement('aside');banner.className='container work-alert';
-banner.innerHTML='<strong>Kaggle final-project workflow:</strong> <a href="/kaggle/">Open the Kaggle notebook, presentation and actual-results viewer</a>. The synthetic examples below are a separate demonstration corpus; their labels and results do not apply to the Kaggle study.';
+banner.innerHTML='<strong>Advanced Hugging Face workflow:</strong> <a href="/huggingface/">Open the research studio, three-method notebook and results viewer</a>. The synthetic examples below are a separate demo corpus; never combine their labels or scores with the Hugging Face or earlier Kaggle samples.';
 view.before(banner);}
 
 const KEY="phishexplain-gold-annotations-v2";

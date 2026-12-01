@@ -93,3 +93,11 @@ Open https://phishexplain-nlp.vercel.app/kaggle/ for the dedicated Kaggle worksp
 Dataset: `naserabdullahalam/phishing-email-dataset`, using `Nazario.csv` and `SpamAssasin.csv`. Planned 60 adapted public texts, 20 calibration and 40 test; seed 6640. Gold extraction labels must be written by the author. No Kaggle scores have been measured during preparation. Model inference requires a Colab GPU.
 
 The static website can import `evidence_canonical.json` locally to recompute held-out metrics; it never uploads the imported file. No corpus or results are published automatically.
+
+## Advanced Hugging Face Research Studio
+
+**Primary new workflow:** [Open the research studio](https://phishexplain-nlp.vercel.app/huggingface/) and [advanced Colab](https://colab.research.google.com/github/Arungharami/PhishExplain-NLP/blob/main/experiments/huggingface/PhishExplain_HuggingFace_Advanced.ipynb).
+
+Uses the pinned `zefang-liu/phishing-email-dataset` Hub corpus with its own IDs and annotations. Compare the original rules, zero-shot Qwen and retrieval-guided few-shot Qwen on one frozen held-out set. MiniLM retrieves only author-labeled calibration examples. Includes template duplicate checks, strict span validation, exact prompt/run provenance, resumable generations, actual three-method XLSX exports and paired bootstrap uncertainty.
+
+See [the detailed protocol](experiments/huggingface/README.md). All performance remains pending actual corpus review, annotation and inference. Earlier Kaggle and synthetic workflows remain available as distinct corpora.
