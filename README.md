@@ -84,7 +84,13 @@ Shield shares parsing ideas with the research extractor, but it uses its own rul
 PhishExplain Shield is a beta decision-support tool. It does not guarantee safety, does not verify sender authentication, does not scan attachments for malware, and does not protect an inbox. No FAU or external security-authority endorsement is claimed.
 
 
-## Kaggle final-project workflow
+## Final experiment (start here)
+
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Arungharami/PhishExplain-NLP/blob/main/experiments/huggingface/PhishExplain_HuggingFace_Advanced.ipynb)
+
+The CAP 6640 final experiment runs in `experiments/huggingface/PhishExplain_HuggingFace_Advanced.ipynb` on the revision-pinned Hugging Face corpus `zefang-liu/phishing-email-dataset`. It compares rules, zero-shot Qwen2.5-1.5B-Instruct and retrieval-guided few-shot Qwen on 40 held-out, author-annotated emails, and produces results tables, figures, error-analysis cards and an evidence workbook from the actual run. The Kaggle workflow below is kept for the record.
+
+## Kaggle workflow (superseded)
 
 Open https://phishexplain-nlp.vercel.app/kaggle/ for the dedicated Kaggle workspace. The earlier synthetic research pages remain a separate demo corpus.
 
